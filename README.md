@@ -137,12 +137,47 @@ export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico).*)
 | 📮 Ống gửi lỗi | `createObserver()` — lỗi máy chủ tự bay về hộp lỗi SugaHub, bắn-rồi-quên, không chìa (v0.4) | ✅ |
 | 🔒 Chốt canh ống lỗi | Lệnh `kiem-ong-loi` — ai gỡ ống lỗi khỏi `server.js` là cổng ĐỎ (v0.5) | ✅ |
 | 💓 Nhịp tim ống lỗi | `startCanary()` — tự bắn "lỗi giả" định kỳ để CHỨNG MINH ống còn thông, không chỉ chờ có lỗi thật (v0.6); **CHỈ bắn ở sân thật** (v0.7) | ✅ |
+| 🧹 Lọc spam form | `phatHienSpam()` + `anLink()` — lọc đơn rác theo NỘI DUNG (link, tên toàn số, dịch vụ vỡ dấu), lớp thứ ba sau ô bẫy + giới hạn tần suất (v0.11) | ✅ |
 
 ### Ghi chú gói Tốc độ
 - **Nén**: tự động cho nội dung văn bản (HTML/CSS/JS/JSON/SVG) ≥ 1KB. Giảm ~**70–85%** dung lượng
   trang thật. Bỏ qua ảnh/video (đã nén) và body nhỏ. Lỗi nén → gửi nguyên bản (an toàn).
 - **Cache-Control: MẶC ĐỊNH TẮT** — vì asset của site clone (WordPress) **không có hash tên file**,
   cache "immutable" sẽ làm khách kẹt CSS cũ sau khi cập nhật. Bật + thêm rule khi asset đã hash tên.
+
+## v0.11 — 🧹 Lọc spam theo NỘI DUNG form (`@suga/site-guard/loc-spam-form`)
+
+Ô bẫy (`honeypot()`) chỉ bắt bot điền **hết** mọi ô; bot rải quảng cáo chỉ điền ô nhìn thấy nên lọt.
+Bộ lọc này nhìn vào **nội dung** và chỉ bắt những dấu hiệu khách thật gần như không bao giờ có.
+Bóc nguyên vẹn từ bản đã chạy thật ở một site đặt hẹn — hành vi giữ y hệt (đã so 200.000 đơn ngẫu nhiên: 0 lệch).
+
+| Mã lý do (đúng thứ tự xét) | Bắt gì |
+|---|---|
+| `link-trong-ten` · `link-trong-ghi-chu` · `link-trong-dich-vu` · `link-trong-chi-nhanh` | có `scheme://`, `www.`, hoặc tên miền rút gọn (`t.me`, `telegra.ph`, `bit.ly`…). Tên miền trần (`congty.vn`) **không** tính. |
+| `ten-khong-co-chu-cai` | tên không có MỘT chữ cái nào (`289845`). Tên Việt/Nhật/Hàn/toàn khổ đều qua. |
+| `dich-vu-vo-dau` | dấu `?` dính sau chữ cái (`Ph?c Hinh Rang`) — dấu vết bot gửi sai mã hoá. |
+
+**Cố ý KHÔNG chặn** theo SĐT nước ngoài hay ghi chú tiếng nước ngoài — khách quốc tế là khách thật.
+
+```js
+const { phatHienSpam, anLink, dongNhatKyChanSpam } = require('@suga/site-guard/loc-spam-form');
+
+app.post('/api/contact', honeypot(), async (req, res) => {
+  const { name, email, message } = req.body || {};
+  const lyDo = phatHienSpam({ hoTen: name, ghiChu: message });
+  if (lyDo) {
+    console.warn(dongNhatKyChanSpam('/api/contact', lyDo, 'giả vờ nhận, không lưu'));  // chỉ LÝ DO, không dữ liệu khách
+    return res.json({ ok: true });                       // trả như đơn ok để bot không đổi chiêu
+  }
+  // … lưu + báo team; chữ khách đưa vào tin báo thì qua anLink() để team không bấm nhầm link
+});
+```
+
+- Gói **chỉ trả mã lý do**, không tự chặn request — site chọn: *giả vờ nhận rồi bỏ*, hoặc *vẫn lưu nhưng
+  đánh dấu đã đọc + không báo* (chấm nhầm khách thật vẫn tìm lại được).
+- Site B2B khách hay dán link web công ty: `phatHienSpam(don, { boQua: ['link-trong-ghi-chu'] })` — các
+  tín hiệu khác vẫn chạy.
+- Không bao giờ ném lỗi với đầu vào lạ (`null`, số, mảng). Có khai kiểu `.d.ts` cho site TypeScript.
 
 ## v0.4 — 📮 Ống gửi lỗi (`@suga/site-guard/observe`)
 
