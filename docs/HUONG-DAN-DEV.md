@@ -59,7 +59,7 @@ Script **không cài gói, không ghi gì lên mạng.** Nó kiểm Node → xá
 ## 5. Kiểm trước khi mở PR
 
 ```bash
-npm test    # 10 tệp: smoke · express · perf · v02 · csrf · turnstile · moi-truong · observe · kiem-ong-loi · loc-html
+npm test    # 11 tệp: smoke · express · perf · v02 · csrf · turnstile · moi-truong · observe · kiem-ong-loi · loc-html · loc-spam-form
 ```
 
 Bài kiểm **tự dựng server nội bộ** để đo CSRF/turnstile/perf — không cần mạng, không cần CSDL.
