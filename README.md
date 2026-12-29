@@ -16,18 +16,20 @@ Mọi nơi dùng SiteGuard đều ghim thẳng repo này qua git-ref, ví dụ:
 "@suga/site-guard": "github:Debill84/site-guard#v0.5.0"
 ```
 
-Consumer hiện tại: 8 web LIVE (santamarket-web · nhonho-code · sghub · santapocket-site ·
-marketing-ai · fidesholding-site · sugagroup-site · hidental-site) **và** `suga-backend-kit/apps/fides-kit`.
+Consumer hiện tại: 9 web LIVE (santamarket-web · nhonho-code · sghub · santapocket-site ·
+marketing-ai · fidesholding-site · sugagroup-site · hidental-site · sugasg-site) **và** `suga-backend-kit/apps/fides-kit`.
 
-| Bản | Ai đang ở đó |
+| Bản | Ai đang ở đó (đo 29/12/2026 trên `main` của từng repo) |
 |---|---|
-| **v0.7.0** (03/08/2026) | chưa consumer nào bump — **3 site đang bắn nhịp tim NÊN bump**: v0.6 bắn nhịp cả từ máy thợ ⇒ ống prod chết vẫn hiện xanh |
-| **v0.6.0** (03/08/2026) | fidesholding-site · sugagroup-site · santapocket-site (đã cắm `startCanary()`) |
-| **v0.5.0** (01/08/2026) | hidental-site |
-| **v0.3.0** (27/07/2026) | 5 nơi còn lại — **không cần vội bump**: v0.4→v0.7 chỉ đụng `./observe`, không đổi một dòng nào của `./core` · `./express` · `./nextjs` |
+| **v0.11.0** (29/12/2026) | santamarket-web · sghub · santapocket-site · marketing-ai · fidesholding-site · sugagroup-site · hidental-site · sugasg-site |
+| **v0.9.1** | nhonho-code (PR nâng bản đang mở) |
+| **v0.3.0** (27/07/2026) | `suga-backend-kit/apps/fides-kit` |
+
+> ⚠️ Bảng này là ẢNH CHỤP, sẽ cũ. Muốn biết thật thì ĐO, đừng tin bảng:
+> `for r in <repo>; do gh api repos/Debill84/$r/contents/package.json --jq .content | base64 -d | grep site-guard; done`
 
 *(v0.4.0 = ống lỗi; v0.5.0 = ống lỗi **+ cái chốt canh nó**; v0.6.0 = **+ nhịp tim tự-giám-sát**;
-v0.7.0 = **nhịp tim CHỈ bắn ở sân thật**. Cắm mới thì lấy thẳng v0.7.0.)*
+v0.7.0 = **nhịp tim CHỈ bắn ở sân thật**; v0.11.0 = **+ lọc spam form theo nội dung**. Cắm mới thì lấy thẳng bản mới nhất.)*
 
 ### 🔁 Ra tag mới thì phải LAN sang consumer — gộp ở đây KHÔNG tự lan
 
